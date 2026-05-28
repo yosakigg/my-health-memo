@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>健康守护</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            font-size: 20px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        /* 初始化页面 */
+        .setup-page {
+            display: none;
+            padding: 20px;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .setup-page.active {
+            display: block;
+        }
+
+        .setup-header {
+            text-align: center;
+            padding: 40px 20px;
+            color: white;
+        }
+
+        .setup-header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        .setup-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .setup-form {
+            background: white;
+            border-radius: 20px;
+            padding: 30px 20px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 1.2rem;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 18px 20px;
+            font-size: 1.3rem;
+            border: 3px solid #e0e0e0;
+            border-radius: 15px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus {
+            border-color: #667eea;
+        }
+
+        .medicine-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+
+        .medicine-item input {
+            flex: 1;
+            padding: 15px;
+            font-size: 1.2rem;
+            border: 3px solid #e0e0e0;
+            border-radius: 12px;
+        }
+
+        .medicine-item input[type="time"] {
+            flex: 0 0 120px;
+        }
+
+        .btn-add {
+            width: 100%;
+            padding: 18px;
+            font-size: 1.2rem;
+            background: #f0f0f0;
+            border: 3px dashed #ccc;
+            border-radius: 15px;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 22px;
+            font-size: 1.4rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-weight: 600;
+            margin-top: 20px;
+        }
+
+        /* 主应用页面 */
+        .app-page {
+            display: none;
+        }
+
+        .app-page.active {
+            display: block;
+        }
+
+        .header {
+            background: rgba(255,255,255,0.95);
+            padding: 20px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            color: #333;
+        }
+
+        .header .date {
+            font-size: 1.1rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        /* 吃药提醒卡片 */
+        .reminder-card {
+            background: white;
+            margin: 15px;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .reminder-card h2 {
+            font-size: 1.4rem;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .reminder-card h2::before {
+            content: "💊";
+            font-size: 1.6rem;
+        }
+
+        .medicine-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .medicine-check {
+            display: flex;
+            align-items: center;
+            padding: 18px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            gap: 15px;
+        }
+
+        .medicine-check input[type="checkbox"] {
+            width: 35px;
+            height: 35px;
+            accent-color: #667eea;
+        }
+
+        .medicine-check label {
+            flex: 1;
+            font-size: 1.3rem;
+            color: #333;
+        }
+
+        .medicine-check .time {
+            font-size: 1.1rem;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .medicine-check.taken {
+            background: #e8f5e9;
+            opacity: 0.7;
+        }
+
+        .medicine-check.taken label {
+            text-decoration: line-through;
+            color: #666;
+        }
+
+        /* 打卡卡片 */
+        .checkin-card {
+            background: white;
+            margin: 15px;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .checkin-card h2 {
+            font-size: 1.4rem;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .checkin-item {
+            margin-bottom: 25px;
+        }
+
+        .checkin-item label {
+            display: block;
+            font-size: 1.2rem;
+            color: #555;
+            margin-bottom: 12px;
+        }
+
+        .sleep-inputs {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .sleep-inputs input {
+            flex: 1;
+            padding: 18px;
+            font-size: 1.4rem;
+            border: 3px solid #e0e0e0;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .sleep-inputs span {
+            font-size: 1.2rem;
+            color: #666;
+        }
+
+        .weight-input {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .weight-input input {
+            flex: 1;
+            padding: 18px;
+            font-size: 1.4rem;
+            border: 3px solid #e0e0e0;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .weight-input span {
+            font-size: 1.3rem;
+            color: #666;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+        }
+
+        .radio-item {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border: 3px solid transparent;
+        }
+
+        .radio-item.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .radio-item input {
+            width: 28px;
+            height: 28px;
+            accent-color: #667eea;
+        }
+
+        .radio-item label {
+            font-size: 1.3rem;
+            margin: 0;
+        }
+
+        .btn-save {
+            width: 100%;
+            padding: 25px;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        /* 历史记录 */
+        .history-card {
+            background: white;
+            margin: 15px;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .history-card h2 {
+            font-size: 1.4rem;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            margin-bottom: 12px;
+        }
+
+        .history-item .date {
+            font-size: 1.2rem;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .history-item .info {
+            font-size: 1.1rem;
+            color: #666;
+            text-align: right;
+        }
+
+        /* 底部导航 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            display: flex;
+            padding: 10px 0;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+            color: #999;
+            text-decoration: none;
+        }
+
+        .nav-item.active {
+            color: #667eea;
+        }
+
+        .nav-item .icon {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        .nav-item .text {
+            font-size: 0.9rem;
+        }
+
+        /* 设置按钮 */
+        .settings-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 101;
+            border: none;
+        }
+
+        /* 提示消息 */
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 25px 40px;
+            border-radius: 15px;
+            font-size: 1.3rem;
+            z-index: 1000;
+            display: none;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        /* 页面切换 */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* 统计页面 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-box .number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-box .label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <!-- 初始化页面 -->
+    <div class="setup-page active" id="setupPage">
+        <div class="setup-header">
+            <h1>🍀 健康守护</h1>
+            <p>请先设置您的基本信息</p>
+        </div>
+        
+        <div class="setup-form">
+            <div class="form-group">
+                <label class="form-label">您的昵称</label>
+                <input type="text" class="form-input" id="nickname" placeholder="例如：张爷爷">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">每日吃的药</label>
+                <div id="medicineList">
+                    <div class="medicine-item">
+                        <input type="text" placeholder="药名，如：降压药" class="med-name">
+                        <input type="time" value="08:00" class="med-time">
+                    </div>
+                </div>
+                <button type="button" class="btn-add" onclick="addMedicine()">+ 添加药品</button>
+            </div>
+            
+            <button type="button" class="btn-primary" onclick="saveSetup()">开始使用</button>
+        </div>
+    </div>
+
+    <!-- 主应用页面 -->
+    <div class="app-page" id="appPage">
+        <button class="settings-btn" onclick="showSettings()">⚙️</button>
+        
+        <!-- 首页 - 今日打卡 -->
+        <div class="page active" id="pageHome">
+            <div class="header">
+                <h1 id="welcomeText">您好</h1>
+                <div class="date" id="currentDate"></div>
+            </div>
+
+            <!-- 吃药提醒 -->
+            <div class="reminder-card">
+                <h2>今日吃药</h2>
+                <div class="medicine-list" id="todayMedicine">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+
+            <!-- 今日打卡 -->
+            <div class="checkin-card">
+                <h2>今日打卡</h2>
+                
+                <div class="checkin-item">
+                    <label>昨晚睡了多久？</label>
+                    <div class="sleep-inputs">
+                        <input type="number" id="sleepHours" placeholder="7" min="0" max="24">
+                        <span>小时</span>
+                        <input type="number" id="sleepMinutes" placeholder="30" min="0" max="59">
+                        <span>分钟</span>
+                    </div>
+                </div>
+
+                <div class="checkin-item">
+                    <label>几点睡的？</label>
+                    <div class="sleep-inputs">
+                        <input type="time" id="sleepTime" value="22:00">
+                    </div>
+                </div>
+
+                <div class="checkin-item">
+                    <label>午睡了吗？</label>
+                    <div class="radio-group">
+                        <div class="radio-item" onclick="selectNap(true)">
+                            <input type="radio" name="nap" id="napYes" value="1">
+                            <label for="napYes">睡了</label>
+                        </div>
+                        <div class="radio-item selected" onclick="selectNap(false)">
+                            <input type="radio" name="nap" id="napNo" value="0" checked>
+                            <label for="napNo">没睡</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checkin-item" id="napDurationBox" style="display:none;">
+                    <label>睡了多久？</label>
+                    <div class="sleep-inputs">
+                        <input type="number" id="napMinutes" placeholder="30" min="1">
+                        <span>分钟</span>
+                    </div>
+                </div>
+
+                <div class="checkin-item">
+                    <label>今日体重</label>
+                    <div class="weight-input">
+                        <input type="number" id="weight" placeholder="65.5" step="0.1" min="20" max="200">
+                        <span>公斤</span>
+                    </div>
+                </div>
+
+                <button class="btn-save" onclick="saveCheckin()">💾 保存今日记录</button>
+            </div>
+        </div>
+
+        <!-- 历史页面 -->
+        <div class="page" id="pageHistory">
+            <div class="header">
+                <h1>历史记录</h1>
+                <div class="date">最近7天</div>
+            </div>
+            <div class="history-card">
+                <h2>打卡记录</h2>
+                <div id="historyList">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 统计页面 -->
+        <div class="page" id="pageStats">
+            <div class="header">
+                <h1>健康统计</h1>
+                <div class="date">近7天</div>
+            </div>
+            <div class="checkin-card">
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="number" id="statDays">0</div>
+                        <div class="label">打卡天数</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="number" id="statAvgSleep">0</div>
+                        <div class="label">平均睡眠(小时)</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="number" id="statMedicine">0</div>
+                        <div class="label">按时吃药(%)</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="number" id="statWeight">--</div>
+                        <div class="label">最新体重(kg)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部导航 -->
+        <div class="bottom-nav">
+            <a href="#" class="nav-item active" onclick="showPage('home')">
+                <span class="icon">🏠</span>
+                <span class="text">首页</span>
+            </a>
+            <a href="#" class="nav-item" onclick="showPage('history')">
+                <span class="icon">📋</span>
+                <span class="text">记录</span>
+            </a>
+            <a href="#" class="nav-item" onclick="showPage('stats')">
+                <span class="icon">📊</span>
+                <span class="text">统计</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // 数据存储
+        const storage = {
+            get(key) {
+                const data = localStorage.getItem(key);
+                return data ? JSON.parse(data) : null;
+            },
+            set(key, value) {
+                localStorage.setItem(key, JSON.stringify(value));
+            }
+        };
+
+        // 初始化
+        let userInfo = storage.get('userInfo');
+        let records = storage.get('records') || [];
+        let todayMedicine = storage.get('todayMedicine') || {};
+
+        // 页面加载
+        window.onload = function() {
+            if (userInfo) {
+                showApp();
+            }
+            updateDate();
+            requestNotificationPermission();
+        };
+
+        // 请求通知权限
+        function requestNotificationPermission() {
+            if ('Notification' in window) {
+                Notification.requestPermission();
+            }
+        }
+
+        // 添加药品
+        function addMedicine() {
+            const list = document.getElementById('medicineList');
+            const item = document.createElement('div');
+            item.className = 'medicine-item';
+            item.innerHTML = `
+                <input type="text" placeholder="药名" class="med-name">
+                <input type="time" value="08:00" class="med-time">
+                <button onclick="this.parentElement.remove()" style="padding:10px 15px;font-size:1rem;background:#ffebee;border:none;border-radius:8px;color:#c62828;">删除</button>
+            `;
+            list.appendChild(item);
+        }
+
+        // 保存设置
+        function saveSetup() {
+            const nickname = document.getElementById('nickname').value.trim();
+            if (!nickname) {
+                showToast('请输入昵称');
+                return;
+            }
+
+            const medicines = [];
+            document.querySelectorAll('.medicine-item').forEach(item => {
+                const name = item.querySelector('.med-name').value.trim();
+                const time = item.querySelector('.med-time').value;
+                if (name) {
+                    medicines.push({ name, time, id: Date.now() + Math.random() });
+                }
+            });
+
+            if (medicines.length === 0) {
+                showToast('请至少添加一种药品');
+                return;
+            }
+
+            userInfo = { nickname, medicines };
+            storage.set('userInfo', userInfo);
+            
+            // 设置提醒
+            setupReminders(medicines);
+            
+            showApp();
+            showToast('设置成功！');
+        }
+
+        // 设置提醒
+        function setupReminders(medicines) {
+            if (!('Notification' in window)) return;
+            
+            medicines.forEach(med => {
+                const [hours, minutes] = med.time.split(':');
+                const now = new Date();
+                const reminderTime = new Date();
+                reminderTime.setHours(parseInt(hours), parseInt(minutes), 0);
+                
+                if (reminderTime <= now) {
+                    reminderTime.setDate(reminderTime.getDate() + 1);
+                }
+                
+                const delay = reminderTime - now;
+                setTimeout(() => {
+                    new Notification('健康守护', {
+                        body: `该吃${med.name}了`,
+                        icon: '💊'
+                    });
+                }, delay);
+            });
+        }
+
+        // 显示应用
+        function showApp() {
+            document.getElementById('setupPage').classList.remove('active');
+            document.getElementById('appPage').classList.add('active');
+            document.getElementById('welcomeText').textContent = `${userInfo.nickname}，您好`;
+            
+            renderMedicineList();
+            loadTodayRecord();
+            renderHistory();
+            updateStats();
+        }
+
+        // 渲染药品列表
+        function renderMedicineList() {
+            const container = document.getElementById('todayMedicine');
+            const today = new Date().toDateString();
+            
+            container.innerHTML = userInfo.medicines.map(med => {
+                const taken = todayMedicine[today]?.[med.id];
+                return `
+                    <div class="medicine-check ${taken ? 'taken' : ''}" onclick="toggleMedicine('${med.id}')">
+                        <input type="checkbox" ${taken ? 'checked' : ''}>
+                        <label>${med.name}</label>
+                        <span class="time">${med.time}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 切换吃药状态
+        function toggleMedicine(medId) {
+            const today = new Date().toDateString();
+            if (!todayMedicine[today]) {
+                todayMedicine[today] = {};
+            }
+            todayMedicine[today][medId] = !todayMedicine[today][medId];
+            storage.set('todayMedicine', todayMedicine);
+            renderMedicineList();
+        }
+
+        // 选择午睡
+        function selectNap(yes) {
+            document.querySelectorAll('.radio-item').forEach(el => el.classList.remove('selected'));
+            event.currentTarget.classList.add('selected');
+            document.getElementById('napDurationBox').style.display = yes ? 'block' : 'none';
+        }
+
+        // 保存打卡
+        function saveCheckin() {
+            const sleepHours = parseInt(document.getElementById('sleepHours').value) || 0;
+            const sleepMinutes = parseInt(document.getElementById('sleepMinutes').value) || 0;
+            const sleepTime = document.getElementById('sleepTime').value;
+            const tookNap = document.getElementById('napYes').checked;
+            const napMinutes = tookNap ? (parseInt(document.getElementById('napMinutes').value) || 0) : 0;
+            const weight = parseFloat(document.getElementById('weight').value) || null;
+
+            if (sleepHours === 0 && sleepMinutes === 0) {
+                showToast('请填写睡眠时长');
+                return;
+            }
+
+            const today = new Date().toISOString().split('T')[0];
+            const existingIndex = records.findIndex(r => r.date === today);
+            
+            const record = {
+                date: today,
+                sleepHours,
+                sleepMinutes,
+                sleepTime,
+                tookNap,
+                napMinutes,
+                weight,
+                timestamp: Date.now()
+            };
+
+            if (existingIndex >= 0) {
+                records[existingIndex] = record;
+            } else {
+                records.push(record);
+            }
+
+            storage.set('records', records);
+            showToast('保存成功！');
+            renderHistory();
+            updateStats();
+        }
+
+        // 加载今日记录
+        function loadTodayRecord() {
+            const today = new Date().toISOString().split('T')[0];
+            const record = records.find(r => r.date === today);
+            
+            if (record) {
+                document.getElementById('sleepHours').value = record.sleepHours;
+                document.getElementById('sleepMinutes').value = record.sleepMinutes;
+                document.getElementById('sleepTime').value = record.sleepTime;
+                document.getElementById('weight').value = record.weight || '';
+                
+                if (record.tookNap) {
+                    document.getElementById('napYes').checked = true;
+                    document.querySelectorAll('.radio-item')[0].classList.add('selected');
+                    document.querySelectorAll('.radio-item')[1].classList.remove('selected');
+                    document.getElementById('napDurationBox').style.display = 'block';
+                    document.getElementById('napMinutes').value = record.napMinutes;
+                }
+            }
+        }
+
+        // 渲染历史
+        function renderHistory() {
+            const container = document.getElementById('historyList');
+            const recent = records.slice(-7).reverse();
+            
+            if (recent.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:#999;padding:20px;">暂无记录</p>';
+                return;
+            }
+
+            container.innerHTML = recent.map(r => `
+                <div class="history-item">
+                    <div class="date">${r.date}</div>
+                    <div class="info">
+                        睡眠 ${r.sleepHours}小时${r.sleepMinutes}分钟<br>
+                        ${r.weight ? '体重 ' + r.weight + 'kg' : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 更新统计
+        function updateStats() {
+            const recent = records.slice(-7);
+            document.getElementById('statDays').textContent = recent.length;
+            
+            if (recent.length > 0) {
+                const avgSleep = recent.reduce((sum, r) => sum + r.sleepHours + r.sleepMinutes/60, 0) / recent.length;
+                document.getElementById('statAvgSleep').textContent = avgSleep.toFixed(1);
+                
+                const lastWeight = recent.reverse().find(r => r.weight)?.weight;
+                document.getElementById('statWeight').textContent = lastWeight || '--';
+            }
+
+            // 计算吃药率
+            const today = new Date().toDateString();
+            const todayTaken = todayMedicine[today] || {};
+            const takenCount = Object.values(todayTaken).filter(v => v).length;
+            const medicineRate = userInfo?.medicines?.length > 0 
+                ? Math.round(takenCount / userInfo.medicines.length * 100) 
+                : 0;
+            document.getElementById('statMedicine').textContent = medicineRate;
+        }
+
+        // 页面切换
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            
+            document.getElementById('page' + page.charAt(0).toUpperCase() + page.slice(1)).classList.add('active');
+            event.currentTarget.classList.add('active');
+            
+            if (page === 'history') renderHistory();
+            if (page === 'stats') updateStats();
+        }
+
+        // 显示设置
+        function showSettings() {
+            if (confirm('要重新设置个人信息吗？')) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        // 显示提示
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        // 更新日期
+        function updateDate() {
+            const date = new Date();
+            const week = ['日', '一', '二', '三', '四', '五', '六'];
+            document.getElementById('currentDate').textContent = 
+                `${date.getFullYear()}年${date.getMonth()+1}月${date.getDate()}日 星期${week[date.getDay()]}`;
+        }
+    </script>
+</body>
+</html>
