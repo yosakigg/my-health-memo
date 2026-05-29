@@ -7,934 +7,894 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>健康守护</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        html {
-            font-size: 20px;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding-bottom: 80px;
-        }
-
-        /* 初始化页面 */
-        .setup-page {
-            display: none;
-            padding: 20px;
-            min-height: 100vh;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        }
-
-        .setup-page.active {
-            display: block;
-        }
-
-        .setup-header {
-            text-align: center;
-            padding: 40px 20px;
-            color: white;
-        }
-
-        .setup-header h1 {
-            font-size: 2.2rem;
-            margin-bottom: 10px;
-        }
-
-        .setup-header p {
-            font-size: 1.1rem;
-            opacity: 0.9;
-        }
-
-        .setup-form {
-            background: white;
-            border-radius: 20px;
-            padding: 30px 20px;
-            max-width: 400px;
-            margin: 0 auto;
-        }
-
-        .form-group {
-            margin-bottom: 25px;
-        }
-
-        .form-label {
-            display: block;
-            font-size: 1.2rem;
-            color: #333;
-            margin-bottom: 10px;
-            font-weight: 600;
-        }
-
-        .form-input {
-            width: 100%;
-            padding: 18px 20px;
-            font-size: 1.3rem;
-            border: 3px solid #e0e0e0;
-            border-radius: 15px;
-            outline: none;
-            transition: all 0.3s;
-        }
-
-        .form-input:focus {
-            border-color: #667eea;
-        }
-
-        .medicine-item {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 15px;
-            align-items: center;
-        }
-
-        .medicine-item input {
-            flex: 1;
-            padding: 15px;
-            font-size: 1.2rem;
-            border: 3px solid #e0e0e0;
-            border-radius: 12px;
-        }
-
-        .medicine-item input[type="time"] {
-            flex: 0 0 120px;
-        }
-
-        .btn-add {
-            width: 100%;
-            padding: 18px;
-            font-size: 1.2rem;
-            background: #f0f0f0;
-            border: 3px dashed #ccc;
-            border-radius: 15px;
-            color: #666;
-            margin-top: 10px;
-        }
-
-        .btn-primary {
-            width: 100%;
-            padding: 22px;
-            font-size: 1.4rem;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            border-radius: 15px;
-            font-weight: 600;
-            margin-top: 20px;
-        }
-
-        /* 主应用页面 */
-        .app-page {
-            display: none;
-        }
-
-        .app-page.active {
-            display: block;
-        }
-
-        .header {
-            background: rgba(255,255,255,0.95);
-            padding: 20px;
-            text-align: center;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            backdrop-filter: blur(10px);
-        }
-
-        .header h1 {
-            font-size: 1.8rem;
-            color: #333;
-        }
-
-        .header .date {
-            font-size: 1.1rem;
-            color: #666;
-            margin-top: 5px;
-        }
-
-        /* 吃药提醒卡片 */
-        .reminder-card {
-            background: white;
-            margin: 15px;
-            border-radius: 20px;
-            padding: 25px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
-        }
-
-        .reminder-card h2 {
-            font-size: 1.4rem;
-            color: #333;
-            margin-bottom: 15px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .reminder-card h2::before {
-            content: "💊";
-            font-size: 1.6rem;
-        }
-
-        .medicine-list {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .medicine-check {
-            display: flex;
-            align-items: center;
-            padding: 18px;
-            background: #f8f9fa;
-            border-radius: 15px;
-            gap: 15px;
-        }
-
-        .medicine-check input[type="checkbox"] {
-            width: 35px;
-            height: 35px;
-            accent-color: #667eea;
-        }
-
-        .medicine-check label {
-            flex: 1;
-            font-size: 1.3rem;
-            color: #333;
-        }
-
-        .medicine-check .time {
-            font-size: 1.1rem;
-            color: #667eea;
-            font-weight: 600;
-        }
-
-        .medicine-check.taken {
-            background: #e8f5e9;
-            opacity: 0.7;
-        }
-
-        .medicine-check.taken label {
-            text-decoration: line-through;
-            color: #666;
-        }
-
-        /* 打卡卡片 */
-        .checkin-card {
-            background: white;
-            margin: 15px;
-            border-radius: 20px;
-            padding: 25px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
-        }
-
-        .checkin-card h2 {
-            font-size: 1.4rem;
-            color: #333;
-            margin-bottom: 20px;
-        }
-
-        .checkin-item {
-            margin-bottom: 25px;
-        }
-
-        .checkin-item label {
-            display: block;
-            font-size: 1.2rem;
-            color: #555;
-            margin-bottom: 12px;
-        }
-
-        .sleep-inputs {
-            display: flex;
-            gap: 15px;
-            align-items: center;
-        }
-
-        .sleep-inputs input {
-            flex: 1;
-            padding: 18px;
-            font-size: 1.4rem;
-            border: 3px solid #e0e0e0;
-            border-radius: 15px;
-            text-align: center;
-        }
-
-        .sleep-inputs span {
-            font-size: 1.2rem;
-            color: #666;
-        }
-
-        .weight-input {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .weight-input input {
-            flex: 1;
-            padding: 18px;
-            font-size: 1.4rem;
-            border: 3px solid #e0e0e0;
-            border-radius: 15px;
-            text-align: center;
-        }
-
-        .weight-input span {
-            font-size: 1.3rem;
-            color: #666;
-        }
-
-        .radio-group {
-            display: flex;
-            gap: 20px;
-        }
-
-        .radio-item {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            padding: 20px;
-            background: #f8f9fa;
-            border-radius: 15px;
-            border: 3px solid transparent;
-        }
-
-        .radio-item.selected {
-            border-color: #667eea;
-            background: #f0f4ff;
-        }
-
-        .radio-item input {
-            width: 28px;
-            height: 28px;
-            accent-color: #667eea;
-        }
-
-        .radio-item label {
-            font-size: 1.3rem;
-            margin: 0;
-        }
-
-        .btn-save {
-            width: 100%;
-            padding: 25px;
-            font-size: 1.5rem;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            border-radius: 15px;
-            font-weight: 600;
-            margin-top: 10px;
-        }
-
-        /* 历史记录 */
-        .history-card {
-            background: white;
-            margin: 15px;
-            border-radius: 20px;
-            padding: 25px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
-        }
-
-        .history-card h2 {
-            font-size: 1.4rem;
-            color: #333;
-            margin-bottom: 20px;
-        }
-
-        .history-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 20px;
-            background: #f8f9fa;
-            border-radius: 15px;
-            margin-bottom: 12px;
-        }
-
-        .history-item .date {
-            font-size: 1.2rem;
-            color: #333;
-            font-weight: 600;
-        }
-
-        .history-item .info {
-            font-size: 1.1rem;
-            color: #666;
-            text-align: right;
-        }
-
-        /* 底部导航 */
-        .bottom-nav {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: white;
-            display: flex;
-            padding: 10px 0;
-            box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
-        }
-
-        .nav-item {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 10px;
-            color: #999;
-            text-decoration: none;
-        }
-
-        .nav-item.active {
-            color: #667eea;
-        }
-
-        .nav-item .icon {
-            font-size: 1.8rem;
-            margin-bottom: 5px;
-        }
-
-        .nav-item .text {
-            font-size: 0.9rem;
-        }
-
-        /* 设置按钮 */
-        .settings-btn {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            width: 50px;
-            height: 50px;
-            background: white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            z-index: 101;
-            border: none;
-        }
-
-        /* 提示消息 */
-        .toast {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: rgba(0,0,0,0.8);
-            color: white;
-            padding: 25px 40px;
-            border-radius: 15px;
-            font-size: 1.3rem;
-            z-index: 1000;
-            display: none;
-        }
-
-        .toast.show {
-            display: block;
-        }
-
-        /* 页面切换 */
-        .page {
-            display: none;
-        }
-
-        .page.active {
-            display: block;
-        }
-
-        /* 统计页面 */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-
-        .stat-box {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 25px;
-            border-radius: 15px;
-            text-align: center;
-        }
-
-        .stat-box .number {
-            font-size: 2.5rem;
-            font-weight: bold;
-            margin-bottom: 5px;
-        }
-
-        .stat-box .label {
-            font-size: 1rem;
-            opacity: 0.9;
-        }
+        *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+        html{font-size:18px}
+        body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:#f5f7fa;min-height:100vh;padding-bottom:90px}
+        .page{display:none;animation:fadeIn .3s ease}.page.active{display:block}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+        .step-indicator{display:flex;justify-content:center;gap:8px;padding:20px;background:linear-gradient(135deg,#667eea,#764ba2)}
+        .step-dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.3);transition:all .3s}
+        .step-dot.active{background:#fff;width:30px;border-radius:5px}
+        .setup-header{background:linear-gradient(135deg,#667eea,#764ba2);padding:30px 20px;text-align:center;color:#fff}
+        .setup-header h1{font-size:1.8rem;margin-bottom:8px}
+        .setup-header p{font-size:1rem;opacity:.9}
+        .setup-form{padding:20px;max-width:480px;margin:0 auto}
+        .form-card{background:#fff;border-radius:16px;padding:20px;margin-bottom:15px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+        .form-card h3{font-size:1.1rem;color:#333;margin-bottom:15px;display:flex;align-items:center;gap:8px}
+        .form-group{margin-bottom:18px}.form-group:last-child{margin-bottom:0}
+        .form-label{display:block;font-size:.95rem;color:#555;margin-bottom:8px;font-weight:500}
+        .form-input{width:100%;padding:14px 16px;font-size:1.1rem;border:2px solid #e8e8e8;border-radius:12px;outline:none;transition:all .3s;background:#fafafa}
+        .form-input:focus{border-color:#667eea;background:#fff}
+        .goal-input-group{display:flex;align-items:center;gap:10px}
+        .goal-input-group input{flex:1}
+        .goal-input-group .unit{font-size:.95rem;color:#666;white-space:nowrap}
+        .medicine-setup-item{background:#f8f9fa;border-radius:12px;padding:15px;margin-bottom:12px}
+        .medicine-name-input{width:100%;padding:12px 14px;font-size:1.05rem;border:2px solid #e8e8e8;border-radius:10px;margin-bottom:12px;outline:none}
+        .time-selector{display:flex;gap:10px;flex-wrap:wrap}
+        .time-checkbox{display:flex;align-items:center;gap:6px;padding:8px 14px;background:#fff;border-radius:20px;border:2px solid #e8e8e8;cursor:pointer;transition:all .2s}
+        .time-checkbox.selected{border-color:#667eea;background:#f0f4ff}
+        .time-checkbox input{width:18px;height:18px;accent-color:#667eea}
+        .time-checkbox label{font-size:.9rem;color:#333;cursor:pointer}
+        .btn-primary{width:100%;padding:18px;font-size:1.15rem;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;border-radius:14px;font-weight:600;cursor:pointer;transition:all .3s}
+        .btn-primary:active{transform:scale(.98)}
+        .btn-secondary{width:100%;padding:16px;font-size:1.05rem;background:#fff;color:#667eea;border:2px solid #667eea;border-radius:14px;font-weight:600;cursor:pointer;margin-top:10px}
+        .btn-add{width:100%;padding:14px;font-size:1rem;background:#f0f4ff;border:2px dashed #667eea;border-radius:12px;color:#667eea;cursor:pointer}
+        .app-header{background:linear-gradient(135deg,#667eea,#764ba2);padding:20px;color:#fff;position:sticky;top:0;z-index:100}
+        .app-header h1{font-size:1.4rem;margin-bottom:4px}
+        .app-header .date{font-size:.9rem;opacity:.9}
+        .rings-card{background:#fff;margin:15px;border-radius:20px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+        .rings-card h2{font-size:1.1rem;color:#333;margin-bottom:20px;text-align:center}
+        .rings-container{display:flex;justify-content:center;gap:30px;margin-bottom:20px}
+        .ring-wrapper{display:flex;flex-direction:column;align-items:center;gap:8px}
+        .ring{width:80px;height:80px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center}
+        .ring-bg{position:absolute;width:100%;height:100%;border-radius:50%;background:#f0f0f0}
+        .ring-progress{position:absolute;width:100%;height:100%;border-radius:50%;background:conic-gradient(var(--ring-color) var(--progress),transparent var(--progress));mask:radial-gradient(transparent 55%,black 56%);-webkit-mask:radial-gradient(transparent 55%,black 56%)}
+        .ring-inner{position:relative;z-index:1;text-align:center}
+        .ring-value{font-size:1.3rem;font-weight:bold;color:#333}
+        .ring-label{font-size:.75rem;color:#666}
+        .ring-name{font-size:.85rem;color:#555;font-weight:500}
+        .summary-bar{display:flex;justify-content:space-around;padding:15px;background:#f8f9fa;border-radius:12px;margin-top:15px}
+        .summary-item{text-align:center}
+        .summary-item .value{font-size:1.2rem;font-weight:bold;color:#667eea}
+        .summary-item .label{font-size:.75rem;color:#888;margin-top:2px}
+        .medicine-card{background:#fff;margin:15px;border-radius:20px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+        .medicine-card h2{font-size:1.1rem;color:#333;margin-bottom:15px;display:flex;align-items:center;gap:8px}
+        .medicine-card h2::before{content:"💊"}
+        .medicine-time-group{margin-bottom:15px}.medicine-time-group:last-child{margin-bottom:0}
+        .time-label{font-size:.9rem;color:#667eea;font-weight:600;margin-bottom:10px;padding-left:5px}
+        .medicine-item{display:flex;align-items:center;padding:14px;background:#f8f9fa;border-radius:12px;margin-bottom:8px;cursor:pointer;transition:all .2s}
+        .medicine-item:active{transform:scale(.98)}
+        .medicine-item.taken{background:#e8f5e9;opacity:.8}
+        .medicine-item.taken .med-name{text-decoration:line-through;color:#666}
+        .medicine-item input[type="checkbox"]{width:24px;height:24px;accent-color:#667eea;margin-right:12px}
+        .med-name{flex:1;font-size:1rem;color:#333}
+        .med-status{font-size:.8rem;color:#667eea;font-weight:500}
+        .medicine-item.taken .med-status{color:#4caf50}
+        .checkin-card{background:#fff;margin:15px;border-radius:20px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+        .checkin-card h2{font-size:1.1rem;color:#333;margin-bottom:20px}
+        .checkin-item{margin-bottom:20px}.checkin-item:last-child{margin-bottom:0}
+        .checkin-item label{display:block;font-size:.95rem;color:#555;margin-bottom:10px;font-weight:500}
+        .input-row{display:flex;gap:10px;align-items:center}
+        .input-row input{flex:1;padding:14px;font-size:1.1rem;border:2px solid #e8e8e8;border-radius:12px;text-align:center;outline:none}
+        .input-row input:focus{border-color:#667eea}
+        .input-row .unit{font-size:.95rem;color:#666;white-space:nowrap}
+        .feeling-group{display:flex;gap:10px}
+        .feeling-option{flex:1;padding:14px 8px;background:#f8f9fa;border-radius:12px;text-align:center;cursor:pointer;border:2px solid transparent;transition:all .2s}
+        .feeling-option.selected{border-color:#667eea;background:#f0f4ff}
+        .feeling-option .emoji{font-size:1.5rem;display:block;margin-bottom:4px}
+        .feeling-option .text{font-size:.85rem;color:#333}
+        .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;padding:8px 0;box-shadow:0 -2px 20px rgba(0,0,0,.08);z-index:1000}
+        .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px;color:#999;cursor:pointer;transition:all .2s}
+        .nav-item.active{color:#667eea}
+        .nav-item .icon{font-size:1.5rem;margin-bottom:3px}
+        .nav-item .text{font-size:.75rem}
+        .history-card{background:#fff;margin:15px;border-radius:20px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+        .history-card h2{font-size:1.1rem;color:#333;margin-bottom:15px}
+        .history-item{display:flex;justify-content:space-between;align-items:center;padding:16px;background:#f8f9fa;border-radius:12px;margin-bottom:10px}
+        .history-item .date{font-size:.95rem;color:#333;font-weight:600}
+        .history-item .info{font-size:.85rem;color:#666;text-align:right;line-height:1.5}
+        .history-item .feeling-emoji{font-size:1.2rem}
+        .chart-card{background:#fff;margin:15px;border-radius:20px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+        .chart-card h2{font-size:1.1rem;color:#333;margin-bottom:15px}
+        .chart-container{height:200px;position:relative}
+        .simple-chart{display:flex;align-items:flex-end;justify-content:space-around;height:160px;padding:0 10px;border-bottom:2px solid #eee}
+        .chart-bar{display:flex;flex-direction:column;align-items:center;flex:1;max-width:40px}
+        .bar{width:24px;background:linear-gradient(to top,#667eea,#764ba2);border-radius:4px 4px 0 0;transition:all .3s;min-height:4px}
+        .bar-label{font-size:.7rem;color:#888;margin-top:6px}
+        .bar-value{font-size:.65rem;color:#667eea;font-weight:600;margin-bottom:4px}
+        .alert-card{background:#fff3e0;border:2px solid #ff9800;border-radius:16px;padding:18px;margin:15px}
+        .alert-card h3{font-size:1rem;color:#e65100;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+        .alert-card ul{list-style:none;padding:0}
+        .alert-card li{font-size:.9rem;color:#333;padding:6px 0;border-bottom:1px solid #ffe0b2}
+        .alert-card li:last-child{border-bottom:none}
+        .alert-card li::before{content:"⚠️ ";margin-right:4px}
+        .settings-list{background:#fff;margin:15px;border-radius:16px;overflow:hidden}
+        .settings-item{display:flex;align-items:center;padding:18px 20px;border-bottom:1px solid #f0f0f0;cursor:pointer}
+        .settings-item:last-child{border-bottom:none}
+        .settings-item .icon{font-size:1.3rem;margin-right:15px;width:30px;text-align:center}
+        .settings-item .content{flex:1}
+        .settings-item .title{font-size:1rem;color:#333}
+        .settings-item .subtitle{font-size:.8rem;color:#888;margin-top:2px}
+        .settings-item .arrow{font-size:1.2rem;color:#ccc}
+        .modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:2000;align-items:flex-end}
+        .modal.active{display:flex}
+        .modal-content{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:25px;max-height:80vh;overflow-y:auto;animation:slideUp .3s ease}
+        @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+        .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+        .modal-header h3{font-size:1.2rem;color:#333}
+        .modal-close{font-size:1.5rem;color:#999;background:none;border:none;cursor:pointer}
+        .toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.8);color:#fff;padding:16px 28px;border-radius:12px;font-size:1rem;z-index:3000;display:none}
+        .toast.show{display:block}
+        .btn-delete{padding:8px 14px;font-size:.85rem;background:#ffebee;color:#c62828;border:none;border-radius:8px;cursor:pointer}
+        .feeling-good{color:#4caf50}.feeling-ok{color:#ff9800}.feeling-bad{color:#f44336}
     </style>
 </head>
 <body>
-    <!-- 初始化页面 -->
-    <div class="setup-page active" id="setupPage">
-        <div class="setup-header">
-            <h1>🍀 健康守护</h1>
-            <p>请先设置您的基本信息</p>
-        </div>
-        
+    <!-- 步骤1：基础信息 -->
+    <div class="page active" id="step1">
+        <div class="step-indicator"><div class="step-dot active"></div><div class="step-dot"></div><div class="step-dot"></div></div>
+        <div class="setup-header"><h1>👋 欢迎使用</h1><p>让我们先了解一下您的基本情况</p></div>
         <div class="setup-form">
-            <div class="form-group">
-                <label class="form-label">您的昵称</label>
-                <input type="text" class="form-input" id="nickname" placeholder="例如：张爷爷">
-            </div>
-            
-            <div class="form-group">
-                <label class="form-label">每日吃的药</label>
-                <div id="medicineList">
-                    <div class="medicine-item">
-                        <input type="text" placeholder="药名，如：降压药" class="med-name">
-                        <input type="time" value="08:00" class="med-time">
-                    </div>
+            <div class="form-card">
+                <div class="form-group">
+                    <label class="form-label">您的昵称</label>
+                    <input type="text" class="form-input" id="nickname" placeholder="例如：张爷爷">
                 </div>
-                <button type="button" class="btn-add" onclick="addMedicine()">+ 添加药品</button>
             </div>
-            
-            <button type="button" class="btn-primary" onclick="saveSetup()">开始使用</button>
+            <button class="btn-primary" onclick="nextStep(2)">下一步</button>
         </div>
     </div>
 
-    <!-- 主应用页面 -->
-    <div class="app-page" id="appPage">
-        <button class="settings-btn" onclick="showSettings()">⚙️</button>
-        
-        <!-- 首页 - 今日打卡 -->
-        <div class="page active" id="pageHome">
-            <div class="header">
+    <!-- 步骤2：健康目标 -->
+    <div class="page" id="step2">
+        <div class="step-indicator"><div class="step-dot"></div><div class="step-dot active"></div><div class="step-dot"></div></div>
+        <div class="setup-header"><h1>🎯 设定目标</h1><p>制定每日健康目标，更容易坚持</p></div>
+        <div class="setup-form">
+            <div class="form-card">
+                <h3>😴 睡眠目标</h3>
+                <div class="form-group">
+                    <label class="form-label">每日睡眠时长</label>
+                    <div class="goal-input-group">
+                        <input type="number" class="form-input" id="sleepGoal" value="8" min="4" max="12">
+                        <span class="unit">小时</span>
+                    </div>
+                </div>
+            </div>
+            <div class="form-card">
+                <h3>⚖️ 体重目标</h3>
+                <div class="form-group">
+                    <label class="form-label">目标体重</label>
+                    <div class="goal-input-group">
+                        <input type="number" class="form-input" id="weightGoal" value="65" step="0.1" min="30" max="150">
+                        <span class="unit">公斤</span>
+                    </div>
+                </div>
+            </div>
+            <div class="form-card">
+                <h3>🚶 运动目标</h3>
+                <div class="form-group">
+                    <label class="form-label">每日步数</label>
+                    <div class="goal-input-group">
+                        <input type="number" class="form-input" id="stepsGoal" value="6000" step="1000" min="1000" max="30000">
+                        <span class="unit">步</span>
+                    </div>
+                </div>
+            </div>
+            <button class="btn-primary" onclick="nextStep(3)">下一步</button>
+            <button class="btn-secondary" onclick="prevStep(1)">上一步</button>
+        </div>
+    </div>
+
+    <!-- 步骤3：用药设置 -->
+    <div class="page" id="step3">
+        <div class="step-indicator"><div class="step-dot"></div><div class="step-dot"></div><div class="step-dot active"></div></div>
+        <div class="setup-header"><h1>💊 用药管理</h1><p>添加您每天需要服用的药物</p></div>
+        <div class="setup-form">
+            <div id="medicineSetupList">
+                <div class="medicine-setup-item" data-index="0">
+                    <input type="text" class="medicine-name-input" placeholder="药物名称，如：降压药">
+                    <div class="time-selector">
+                        <div class="time-checkbox" onclick="toggleTime(this)"><input type="checkbox" value="morning"><label>早上</label></div>
+                        <div class="time-checkbox" onclick="toggleTime(this)"><input type="checkbox" value="noon"><label>中午</label></div>
+                        <div class="time-checkbox" onclick="toggleTime(this)"><input type="checkbox" value="evening"><label>晚上</label></div>
+                    </div>
+                </div>
+            </div>
+            <button class="btn-add" onclick="addMedicineSetup()">+ 添加药物</button>
+            <button class="btn-primary" onclick="saveSetup()" style="margin-top:20px;">开始使用</button>
+            <button class="btn-secondary" onclick="prevStep(2)">上一步</button>
+        </div>
+    </div>
+
+    <!-- 主应用 -->
+    <div class="page" id="mainApp">
+        <!-- 首页 -->
+        <div class="page-content" id="pageHome">
+            <div class="app-header">
                 <h1 id="welcomeText">您好</h1>
                 <div class="date" id="currentDate"></div>
             </div>
 
-            <!-- 吃药提醒 -->
-            <div class="reminder-card">
-                <h2>今日吃药</h2>
-                <div class="medicine-list" id="todayMedicine">
-                    <!-- 动态生成 -->
+            <!-- 三环进度 -->
+            <div class="rings-card">
+                <h2>今日目标完成情况</h2>
+                <div class="rings-container">
+                    <div class="ring-wrapper">
+                        <div class="ring" style="--ring-color:#667eea;--progress:0%">
+                            <div class="ring-bg"></div>
+                            <div class="ring-progress" id="ringSleepProgress"></div>
+                            <div class="ring-inner"><div class="ring-value" id="ringSleepValue">0%</div><div class="ring-label">睡眠</div></div>
+                        </div>
+                        <div class="ring-name">睡眠</div>
+                    </div>
+                    <div class="ring-wrapper">
+                        <div class="ring" style="--ring-color:#f093fb;--progress:0%">
+                            <div class="ring-bg"></div>
+                            <div class="ring-progress" id="ringStepsProgress"></div>
+                            <div class="ring-inner"><div class="ring-value" id="ringStepsValue">0%</div><div class="ring-label">运动</div></div>
+                        </div>
+                        <div class="ring-name">运动</div>
+                    </div>
+                    <div class="ring-wrapper">
+                        <div class="ring" style="--ring-color:#4facfe;--progress:0%">
+                            <div class="ring-bg"></div>
+                            <div class="ring-progress" id="ringMedicineProgress"></div>
+                            <div class="ring-inner"><div class="ring-value" id="ringMedicineValue">0%</div><div class="ring-label">用药</div></div>
+                        </div>
+                        <div class="ring-name">用药</div>
+                    </div>
                 </div>
+                <div class="summary-bar">
+                    <div class="summary-item"><div class="value" id="summarySleep">--</div><div class="label">睡眠时长</div></div>
+                    <div class="summary-item"><div class="value" id="summarySteps">--</div><div class="label">今日步数</div></div>
+                    <div class="summary-item"><div class="value" id="summaryWeight">--</div><div class="label">当前体重</div></div>
+                    <div class="summary-item"><div class="value" id="summaryFeeling">--</div><div class="label">今日体感</div></div>
+                </div>
+            </div>
+
+            <!-- 用药打卡 -->
+            <div class="medicine-card">
+                <h2>今日用药</h2>
+                <div id="medicineList"></div>
             </div>
 
             <!-- 今日打卡 -->
             <div class="checkin-card">
                 <h2>今日打卡</h2>
-                
                 <div class="checkin-item">
-                    <label>昨晚睡了多久？</label>
-                    <div class="sleep-inputs">
-                        <input type="number" id="sleepHours" placeholder="7" min="0" max="24">
-                        <span>小时</span>
-                        <input type="number" id="sleepMinutes" placeholder="30" min="0" max="59">
-                        <span>分钟</span>
-                    </div>
-                </div>
-
-                <div class="checkin-item">
-                    <label>几点睡的？</label>
-                    <div class="sleep-inputs">
+                    <label>昨晚几点入睡</label>
+                    <div class="input-row">
                         <input type="time" id="sleepTime" value="22:00">
                     </div>
                 </div>
-
                 <div class="checkin-item">
-                    <label>午睡了吗？</label>
-                    <div class="radio-group">
-                        <div class="radio-item" onclick="selectNap(true)">
-                            <input type="radio" name="nap" id="napYes" value="1">
-                            <label for="napYes">睡了</label>
-                        </div>
-                        <div class="radio-item selected" onclick="selectNap(false)">
-                            <input type="radio" name="nap" id="napNo" value="0" checked>
-                            <label for="napNo">没睡</label>
-                        </div>
+                    <label>昨晚睡了多久</label>
+                    <div class="input-row">
+                        <input type="number" id="sleepHours" placeholder="7" min="0" max="24">
+                        <span class="unit">小时</span>
+                        <input type="number" id="sleepMinutes" placeholder="30" min="0" max="59">
+                        <span class="unit">分钟</span>
                     </div>
                 </div>
-
-                <div class="checkin-item" id="napDurationBox" style="display:none;">
-                    <label>睡了多久？</label>
-                    <div class="sleep-inputs">
-                        <input type="number" id="napMinutes" placeholder="30" min="1">
-                        <span>分钟</span>
+                <div class="checkin-item">
+                    <label>今日步数</label>
+                    <div class="input-row">
+                        <input type="number" id="steps" placeholder="6000" step="100">
+                        <span class="unit">步</span>
                     </div>
                 </div>
-
                 <div class="checkin-item">
                     <label>今日体重</label>
-                    <div class="weight-input">
+                    <div class="input-row">
                         <input type="number" id="weight" placeholder="65.5" step="0.1" min="20" max="200">
-                        <span>公斤</span>
+                        <span class="unit">公斤</span>
                     </div>
                 </div>
-
-                <button class="btn-save" onclick="saveCheckin()">💾 保存今日记录</button>
+                <div class="checkin-item">
+                    <label>今天感觉怎么样？</label>
+                    <div class="feeling-group">
+                        <div class="feeling-option" onclick="selectFeeling('good',this)">
+                            <span class="emoji">😊</span>
+                            <span class="text">良好</span>
+                        </div>
+                        <div class="feeling-option" onclick="selectFeeling('ok',this)">
+                            <span class="emoji">😐</span>
+                            <span class="text">一般</span>
+                        </div>
+                        <div class="feeling-option" onclick="selectFeeling('bad',this)">
+                            <span class="emoji">😟</span>
+                            <span class="text">不适</span>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn-primary" onclick="saveCheckin()">💾 保存今日记录</button>
             </div>
         </div>
 
         <!-- 历史页面 -->
-        <div class="page" id="pageHistory">
-            <div class="header">
-                <h1>历史记录</h1>
-                <div class="date">最近7天</div>
+        <div class="page-content" id="pageHistory" style="display:none;">
+            <div class="app-header"><h1>📋 历史记录</h1><div class="date">最近7天打卡情况</div></div>
+            <div class="history-card"><h2>打卡记录</h2><div id="historyList"></div></div>
+        </div>
+
+        <!-- 趋势页面 -->
+        <div class="page-content" id="pageTrends" style="display:none;">
+            <div class="app-header"><h1>📈 健康趋势</h1><div class="date">近7天数据变化</div></div>
+            <div id="alertContainer"></div>
+            <div class="chart-card">
+                <h2>😴 睡眠时长趋势</h2>
+                <div class="chart-container"><div class="simple-chart" id="sleepChart"></div></div>
             </div>
-            <div class="history-card">
-                <h2>打卡记录</h2>
-                <div id="historyList">
-                    <!-- 动态生成 -->
-                </div>
+            <div class="chart-card">
+                <h2>🚶 运动步数趋势</h2>
+                <div class="chart-container"><div class="simple-chart" id="stepsChart"></div></div>
+            </div>
+            <div class="chart-card">
+                <h2>⚖️ 体重变化趋势</h2>
+                <div class="chart-container"><div class="simple-chart" id="weightChart"></div></div>
+            </div>
+            <div class="chart-card">
+                <h2>😊 体感记录</h2>
+                <div id="feelingChart" style="display:flex;justify-content:space-around;padding:20px 0;"></div>
             </div>
         </div>
 
-        <!-- 统计页面 -->
-        <div class="page" id="pageStats">
-            <div class="header">
-                <h1>健康统计</h1>
-                <div class="date">近7天</div>
-            </div>
-            <div class="checkin-card">
-                <div class="stats-grid">
-                    <div class="stat-box">
-                        <div class="number" id="statDays">0</div>
-                        <div class="label">打卡天数</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="number" id="statAvgSleep">0</div>
-                        <div class="label">平均睡眠(小时)</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="number" id="statMedicine">0</div>
-                        <div class="label">按时吃药(%)</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="number" id="statWeight">--</div>
-                        <div class="label">最新体重(kg)</div>
-                    </div>
-                </div>
+        <!-- 设置页面 -->
+        <div class="page-content" id="pageSettings" style="display:none;">
+            <div class="app-header"><h1>⚙️ 设置</h1><div class="date">管理您的健康数据</div></div>
+            <div class="settings-list">
+                <div class="settings-item" onclick="editToday()"><span class="icon">✏️</span><div class="content"><div class="title">修改今日记录</div><div class="subtitle">更正今天填写的数据</div></div><span class="arrow">›</span></div>
+                <div class="settings-item" onclick="editGoals()"><span class="icon">🎯</span><div class="content"><div class="title">修改健康目标</div><div class="subtitle">调整睡眠、体重、步数目标</div></div><span class="arrow">›</span></div>
+                <div class="settings-item" onclick="editMedicines()"><span class="icon">💊</span><div class="content"><div class="title">管理用药</div><div class="subtitle">添加或删除药物</div></div><span class="arrow">›</span></div>
+                <div class="settings-item" onclick="clearAllData()"><span class="icon">🗑️</span><div class="content"><div class="title">清除所有数据</div><div class="subtitle">重置应用，删除所有记录</div></div><span class="arrow">›</span></div>
             </div>
         </div>
 
         <!-- 底部导航 -->
         <div class="bottom-nav">
-            <a href="#" class="nav-item active" onclick="showPage('home')">
-                <span class="icon">🏠</span>
-                <span class="text">首页</span>
-            </a>
-            <a href="#" class="nav-item" onclick="showPage('history')">
-                <span class="icon">📋</span>
-                <span class="text">记录</span>
-            </a>
-            <a href="#" class="nav-item" onclick="showPage('stats')">
-                <span class="icon">📊</span>
-                <span class="text">统计</span>
-            </a>
+            <div class="nav-item active" onclick="showTab('home')"><span class="icon">🏠</span><span class="text">首页</span></div>
+            <div class="nav-item" onclick="showTab('history')"><span class="icon">📋</span><span class="text">记录</span></div>
+            <div class="nav-item" onclick="showTab('trends')"><span class="icon">📈</span><span class="text">趋势</span></div>
+            <div class="nav-item" onclick="showTab('settings')"><span class="icon">⚙️</span><span class="text">设置</span></div>
+        </div>
+    </div>
+
+    <!-- 编辑今日记录模态框 -->
+    <div class="modal" id="editTodayModal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>修改今日记录</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+            <div id="editTodayContent"></div>
+            <button class="btn-primary" onclick="saveEditToday()">保存修改</button>
+        </div>
+    </div>
+    <!-- 编辑目标模态框 -->
+    <div class="modal" id="editGoalsModal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>修改健康目标</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+            <div class="form-group"><label class="form-label">睡眠目标（小时）</label><input type="number" class="form-input" id="editSleepGoal"></div>
+            <div class="form-group"><label class="form-label">体重目标（公斤）</label><input type="number" class="form-input" id="editWeightGoal" step="0.1"></div>
+            <div class="form-group"><label class="form-label">步数目标</label><input type="number" class="form-input" id="editStepsGoal" step="1000"></div>
+            <button class="btn-primary" onclick="saveEditGoals()">保存目标</button>
+        </div>
+    </div>
+    <!-- 编辑用药模态框 -->
+    <div class="modal" id="editMedicinesModal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>管理用药</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+            <div id="editMedicinesContent"></div>
+            <button class="btn-add" onclick="addNewMedicine()">+ 添加新药物</button>
+            <button class="btn-primary" onclick="saveEditMedicines()">保存修改</button>
         </div>
     </div>
 
     <div class="toast" id="toast"></div>
 
     <script>
-        // 数据存储
-        const storage = {
-            get(key) {
-                const data = localStorage.getItem(key);
-                return data ? JSON.parse(data) : null;
-            },
-            set(key, value) {
-                localStorage.setItem(key, JSON.stringify(value));
-            }
+    const storage = {
+        get(k) { const d = localStorage.getItem(k); return d ? JSON.parse(d) : null; },
+        set(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+    };
+
+    let userInfo = storage.get('userInfo');
+    let goals = storage.get('goals');
+    let medicines = storage.get('medicines') || [];
+    let records = storage.get('records') || [];
+    let todayMedicine = storage.get('todayMedicine') || {};
+    let currentFeeling = null;
+
+    const FEELING_MAP = { good: '😊 良好', ok: '😐 一般', bad: '😟 不适' };
+    const TIME_LABELS = { morning: '☀️ 早上', noon: '🌤️ 中午', evening: '🌙 晚上' };
+
+    window.onload = function() {
+        if (userInfo && goals) showMainApp();
+        updateDate();
+    };
+
+    function updateDate() {
+        const d = new Date();
+        const w = ['日','一','二','三','四','五','六'];
+        const el = document.getElementById('currentDate');
+        if (el) el.textContent = `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 星期${w[d.getDay()]}`;
+    }
+
+    function nextStep(s) {
+        if (s === 2) {
+            const n = document.getElementById('nickname').value.trim();
+            if (!n) { showToast('请输入昵称'); return; }
+            userInfo = { nickname: n };
+        }
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById('step' + s).classList.add('active');
+    }
+    function prevStep(s) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById('step' + s).classList.add('active');
+    }
+
+    function toggleTime(el) {
+        el.classList.toggle('selected');
+        el.querySelector('input').checked = !el.querySelector('input').checked;
+    }
+
+    function addMedicineSetup() {
+        const list = document.getElementById('medicineSetupList');
+        const item = document.createElement('div');
+        item.className = 'medicine-setup-item';
+        item.innerHTML = `
+            <input type="text" class="medicine-name-input" placeholder="药物名称">
+            <div class="time-selector">
+                <div class="time-checkbox" onclick="toggleTime(this)"><input type="checkbox" value="morning"><label>早上</label></div>
+                <div class="time-checkbox" onclick="toggleTime(this)"><input type="checkbox" value="noon"><label>中午</label></div>
+                <div class="time-checkbox" onclick="toggleTime(this)"><input type="checkbox" value="evening"><label>晚上</label></div>
+            </div>
+            <button onclick="this.parentElement.remove()" class="btn-delete" style="margin-top:10px;">删除</button>`;
+        list.appendChild(item);
+    }
+
+    function saveSetup() {
+        goals = {
+            sleep: parseFloat(document.getElementById('sleepGoal').value) || 8,
+            weight: parseFloat(document.getElementById('weightGoal').value) || 65,
+            steps: parseInt(document.getElementById('stepsGoal').value) || 6000
         };
+        medicines = [];
+        document.querySelectorAll('.medicine-setup-item').forEach(item => {
+            const name = item.querySelector('.medicine-name-input').value.trim();
+            const times = [];
+            item.querySelectorAll('.time-checkbox.selected').forEach(cb => times.push(cb.querySelector('input').value));
+            if (name && times.length > 0) medicines.push({ id: Date.now() + Math.random(), name, times });
+        });
+        if (medicines.length === 0) { showToast('请至少添加一种药物并选择服用时间'); return; }
+        storage.set('userInfo', userInfo);
+        storage.set('goals', goals);
+        storage.set('medicines', medicines);
+        showMainApp();
+        showToast('设置完成！');
+    }
 
-        // 初始化
-        let userInfo = storage.get('userInfo');
-        let records = storage.get('records') || [];
-        let todayMedicine = storage.get('todayMedicine') || {};
+    function showMainApp() {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById('mainApp').classList.add('active');
+        document.getElementById('welcomeText').textContent = `${userInfo.nickname}，您好`;
+        renderMedicineList();
+        loadTodayRecord();
+        updateRings();
+    }
 
-        // 页面加载
-        window.onload = function() {
-            if (userInfo) {
-                showApp();
+    // ===== 药物列表（按时段分组，全部可操作） =====
+    function renderMedicineList() {
+        const container = document.getElementById('medicineList');
+        const today = new Date().toDateString();
+        const taken = todayMedicine[today] || {};
+        let html = '';
+
+        Object.keys(TIME_LABELS).forEach(tk => {
+            const meds = medicines.filter(m => m.times.includes(tk));
+            if (meds.length > 0) {
+                html += `<div class="medicine-time-group"><div class="time-label">${TIME_LABELS[tk]}</div>`;
+                meds.forEach(med => {
+                    const key = med.id + '_' + tk;
+                    const isTaken = !!taken[key];
+                    html += `<div class="medicine-item ${isTaken ? 'taken' : ''}" onclick="toggleMedicine('${med.id}','${tk}')">
+                        <input type="checkbox" ${isTaken ? 'checked' : ''}>
+                        <span class="med-name">${med.name}</span>
+                        <span class="med-status">${isTaken ? '已吃' : '未吃'}</span>
+                    </div>`;
+                });
+                html += '</div>';
             }
-            updateDate();
-            requestNotificationPermission();
-        };
+        });
+        container.innerHTML = html || '<p style="text-align:center;color:#999;padding:20px;">暂无用药</p>';
+    }
 
-        // 请求通知权限
-        function requestNotificationPermission() {
-            if ('Notification' in window) {
-                Notification.requestPermission();
-            }
-        }
+    function toggleMedicine(medId, timeKey) {
+        const today = new Date().toDateString();
+        if (!todayMedicine[today]) todayMedicine[today] = {};
+        const key = medId + '_' + timeKey;
+        todayMedicine[today][key] = !todayMedicine[today][key];
+        storage.set('todayMedicine', todayMedicine);
+        renderMedicineList();
+        updateRings();
+    }
 
-        // 添加药品
-        function addMedicine() {
-            const list = document.getElementById('medicineList');
-            const item = document.createElement('div');
-            item.className = 'medicine-item';
-            item.innerHTML = `
-                <input type="text" placeholder="药名" class="med-name">
-                <input type="time" value="08:00" class="med-time">
-                <button onclick="this.parentElement.remove()" style="padding:10px 15px;font-size:1rem;background:#ffebee;border:none;border-radius:8px;color:#c62828;">删除</button>
-            `;
-            list.appendChild(item);
-        }
+    // ===== 体感选择 =====
+    function selectFeeling(val, el) {
+        document.querySelectorAll('.feeling-option').forEach(e => e.classList.remove('selected'));
+        el.classList.add('selected');
+        currentFeeling = val;
+    }
 
-        // 保存设置
-        function saveSetup() {
-            const nickname = document.getElementById('nickname').value.trim();
-            if (!nickname) {
-                showToast('请输入昵称');
-                return;
-            }
+    // ===== 保存打卡（随时可保存，覆盖更新） =====
+    function saveCheckin() {
+        const sleepHours = parseInt(document.getElementById('sleepHours').value) || 0;
+        const sleepMinutes = parseInt(document.getElementById('sleepMinutes').value) || 0;
+        const sleepTime = document.getElementById('sleepTime').value;
+        const steps = parseInt(document.getElementById('steps').value) || 0;
+        const weight = parseFloat(document.getElementById('weight').value) || null;
+        const feeling = currentFeeling;
 
-            const medicines = [];
-            document.querySelectorAll('.medicine-item').forEach(item => {
-                const name = item.querySelector('.med-name').value.trim();
-                const time = item.querySelector('.med-time').value;
-                if (name) {
-                    medicines.push({ name, time, id: Date.now() + Math.random() });
-                }
-            });
+        if (sleepHours === 0 && sleepMinutes === 0) { showToast('请填写睡眠时长'); return; }
 
-            if (medicines.length === 0) {
-                showToast('请至少添加一种药品');
-                return;
-            }
+        const today = new Date().toISOString().split('T')[0];
+        const idx = records.findIndex(r => r.date === today);
+        const record = { date: today, sleepHours, sleepMinutes, sleepTime, steps, weight, feeling, timestamp: Date.now() };
 
-            userInfo = { nickname, medicines };
-            storage.set('userInfo', userInfo);
-            
-            // 设置提醒
-            setupReminders(medicines);
-            
-            showApp();
-            showToast('设置成功！');
-        }
+        if (idx >= 0) records[idx] = record;
+        else records.push(record);
 
-        // 设置提醒
-        function setupReminders(medicines) {
-            if (!('Notification' in window)) return;
-            
-            medicines.forEach(med => {
-                const [hours, minutes] = med.time.split(':');
-                const now = new Date();
-                const reminderTime = new Date();
-                reminderTime.setHours(parseInt(hours), parseInt(minutes), 0);
-                
-                if (reminderTime <= now) {
-                    reminderTime.setDate(reminderTime.getDate() + 1);
-                }
-                
-                const delay = reminderTime - now;
-                setTimeout(() => {
-                    new Notification('健康守护', {
-                        body: `该吃${med.name}了`,
-                        icon: '💊'
-                    });
-                }, delay);
-            });
-        }
+        storage.set('records', records);
+        showToast('保存成功！');
+        updateRings();
+        updateSummary();
+    }
 
-        // 显示应用
-        function showApp() {
-            document.getElementById('setupPage').classList.remove('active');
-            document.getElementById('appPage').classList.add('active');
-            document.getElementById('welcomeText').textContent = `${userInfo.nickname}，您好`;
-            
-            renderMedicineList();
-            loadTodayRecord();
-            renderHistory();
-            updateStats();
-        }
-
-        // 渲染药品列表
-        function renderMedicineList() {
-            const container = document.getElementById('todayMedicine');
-            const today = new Date().toDateString();
-            
-            container.innerHTML = userInfo.medicines.map(med => {
-                const taken = todayMedicine[today]?.[med.id];
-                return `
-                    <div class="medicine-check ${taken ? 'taken' : ''}" onclick="toggleMedicine('${med.id}')">
-                        <input type="checkbox" ${taken ? 'checked' : ''}>
-                        <label>${med.name}</label>
-                        <span class="time">${med.time}</span>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        // 切换吃药状态
-        function toggleMedicine(medId) {
-            const today = new Date().toDateString();
-            if (!todayMedicine[today]) {
-                todayMedicine[today] = {};
-            }
-            todayMedicine[today][medId] = !todayMedicine[today][medId];
-            storage.set('todayMedicine', todayMedicine);
-            renderMedicineList();
-        }
-
-        // 选择午睡
-        function selectNap(yes) {
-            document.querySelectorAll('.radio-item').forEach(el => el.classList.remove('selected'));
-            event.currentTarget.classList.add('selected');
-            document.getElementById('napDurationBox').style.display = yes ? 'block' : 'none';
-        }
-
-        // 保存打卡
-        function saveCheckin() {
-            const sleepHours = parseInt(document.getElementById('sleepHours').value) || 0;
-            const sleepMinutes = parseInt(document.getElementById('sleepMinutes').value) || 0;
-            const sleepTime = document.getElementById('sleepTime').value;
-            const tookNap = document.getElementById('napYes').checked;
-            const napMinutes = tookNap ? (parseInt(document.getElementById('napMinutes').value) || 0) : 0;
-            const weight = parseFloat(document.getElementById('weight').value) || null;
-
-            if (sleepHours === 0 && sleepMinutes === 0) {
-                showToast('请填写睡眠时长');
-                return;
-            }
-
-            const today = new Date().toISOString().split('T')[0];
-            const existingIndex = records.findIndex(r => r.date === today);
-            
-            const record = {
-                date: today,
-                sleepHours,
-                sleepMinutes,
-                sleepTime,
-                tookNap,
-                napMinutes,
-                weight,
-                timestamp: Date.now()
-            };
-
-            if (existingIndex >= 0) {
-                records[existingIndex] = record;
-            } else {
-                records.push(record);
-            }
-
-            storage.set('records', records);
-            showToast('保存成功！');
-            renderHistory();
-            updateStats();
-        }
-
-        // 加载今日记录
-        function loadTodayRecord() {
-            const today = new Date().toISOString().split('T')[0];
-            const record = records.find(r => r.date === today);
-            
-            if (record) {
-                document.getElementById('sleepHours').value = record.sleepHours;
-                document.getElementById('sleepMinutes').value = record.sleepMinutes;
-                document.getElementById('sleepTime').value = record.sleepTime;
-                document.getElementById('weight').value = record.weight || '';
-                
-                if (record.tookNap) {
-                    document.getElementById('napYes').checked = true;
-                    document.querySelectorAll('.radio-item')[0].classList.add('selected');
-                    document.querySelectorAll('.radio-item')[1].classList.remove('selected');
-                    document.getElementById('napDurationBox').style.display = 'block';
-                    document.getElementById('napMinutes').value = record.napMinutes;
-                }
+    function loadTodayRecord() {
+        const today = new Date().toISOString().split('T')[0];
+        const r = records.find(rec => rec.date === today);
+        if (r) {
+            document.getElementById('sleepHours').value = r.sleepHours || '';
+            document.getElementById('sleepMinutes').value = r.sleepMinutes || '';
+            document.getElementById('sleepTime').value = r.sleepTime || '22:00';
+            document.getElementById('steps').value = r.steps || '';
+            document.getElementById('weight').value = r.weight || '';
+            if (r.feeling) {
+                currentFeeling = r.feeling;
+                const map = { good: 0, ok: 1, bad: 2 };
+                document.querySelectorAll('.feeling-option').forEach((el, i) => {
+                    if (i === map[r.feeling]) el.classList.add('selected');
+                });
             }
         }
+        updateSummary();
+    }
 
-        // 渲染历史
-        function renderHistory() {
-            const container = document.getElementById('historyList');
-            const recent = records.slice(-7).reverse();
-            
-            if (recent.length === 0) {
-                container.innerHTML = '<p style="text-align:center;color:#999;padding:20px;">暂无记录</p>';
-                return;
-            }
+    // ===== 三环进度（实时计算） =====
+    function updateRings() {
+        const today = new Date().toISOString().split('T')[0];
+        const record = records.find(r => r.date === today);
+        const todayStr = new Date().toDateString();
+        const taken = todayMedicine[todayStr] || {};
 
-            container.innerHTML = recent.map(r => `
-                <div class="history-item">
-                    <div class="date">${r.date}</div>
-                    <div class="info">
-                        睡眠 ${r.sleepHours}小时${r.sleepMinutes}分钟<br>
-                        ${r.weight ? '体重 ' + r.weight + 'kg' : ''}
-                    </div>
+        // 睡眠
+        let sleepP = 0;
+        if (record) {
+            const total = record.sleepHours + record.sleepMinutes / 60;
+            sleepP = Math.min(100, Math.round(total / goals.sleep * 100));
+        }
+        setRing('ringSleepProgress', 'ringSleepValue', sleepP);
+
+        // 运动
+        let stepsP = 0;
+        if (record && record.steps) stepsP = Math.min(100, Math.round(record.steps / goals.steps * 100));
+        setRing('ringStepsProgress', 'ringStepsValue', stepsP);
+
+        // 用药（所有时段都算，随时可补填）
+        let total = 0, done = 0;
+        medicines.forEach(m => m.times.forEach(t => { total++; if (taken[m.id + '_' + t]) done++; }));
+        const medP = total > 0 ? Math.round(done / total * 100) : 0;
+        setRing('ringMedicineProgress', 'ringMedicineValue', medP);
+    }
+
+    function setRing(progressId, valueId, percent) {
+        document.getElementById(progressId).style.setProperty('--progress', percent + '%');
+        document.getElementById(valueId).textContent = percent + '%';
+    }
+
+    function updateSummary() {
+        const today = new Date().toISOString().split('T')[0];
+        const r = records.find(rec => rec.date === today);
+        document.getElementById('summarySleep').textContent = r ? `${r.sleepHours}h${r.sleepMinutes}m` : '--';
+        document.getElementById('summarySteps').textContent = r?.steps ? r.steps.toLocaleString() : '--';
+        document.getElementById('summaryWeight').textContent = r?.weight ? r.weight + 'kg' : '--';
+        document.getElementById('summaryFeeling').textContent = r?.feeling ? FEELING_MAP[r.feeling].split(' ')[0] : '--';
+    }
+
+    // ===== 底部导航 =====
+    function showTab(tab) {
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+        document.querySelectorAll('.page-content').forEach(p => p.style.display = 'none');
+        document.getElementById('page' + tab.charAt(0).toUpperCase() + tab.slice(1)).style.display = 'block';
+        if (tab === 'history') renderHistory();
+        if (tab === 'trends') renderTrends();
+    }
+
+    // ===== 历史记录 =====
+    function renderHistory() {
+        const container = document.getElementById('historyList');
+        const recent = records.slice(-7).reverse();
+        if (recent.length === 0) { container.innerHTML = '<p style="text-align:center;color:#999;padding:20px;">暂无记录</p>'; return; }
+        container.innerHTML = recent.map(r => {
+            const sleepTotal = r.sleepHours + r.sleepMinutes / 60;
+            const feelingEmoji = r.feeling ? FEELING_MAP[r.feeling].split(' ')[0] : '';
+            return `<div class="history-item">
+                <div class="date">${r.date}</div>
+                <div class="info">
+                    ${feelingEmoji} 睡眠${r.sleepHours}h${r.sleepMinutes}m · ${r.steps?.toLocaleString() || 0}步<br>
+                    ${r.sleepTime ? '入睡' + r.sleepTime + ' · ' : ''}${r.weight ? '体重' + r.weight + 'kg' : ''}
                 </div>
-            `).join('');
+            </div>`;
+        }).join('');
+    }
+
+    // ===== 趋势分析 + 预警 =====
+    function renderTrends() {
+        const recent = records.slice(-7);
+        const alerts = analyzeTrends(recent);
+
+        // 预警卡片
+        const alertContainer = document.getElementById('alertContainer');
+        if (alerts.length > 0) {
+            alertContainer.innerHTML = `<div class="alert-card"><h3>⚠️ 健康提醒</h3><ul>${alerts.map(a => '<li>' + a + '</li>').join('')}</ul></div>`;
+        } else {
+            alertContainer.innerHTML = '';
         }
 
-        // 更新统计
-        function updateStats() {
-            const recent = records.slice(-7);
-            document.getElementById('statDays').textContent = recent.length;
-            
-            if (recent.length > 0) {
-                const avgSleep = recent.reduce((sum, r) => sum + r.sleepHours + r.sleepMinutes/60, 0) / recent.length;
-                document.getElementById('statAvgSleep').textContent = avgSleep.toFixed(1);
-                
-                const lastWeight = recent.reverse().find(r => r.weight)?.weight;
-                document.getElementById('statWeight').textContent = lastWeight || '--';
+        // 睡眠图表
+        renderBarChart('sleepChart', recent, r => r.sleepHours + r.sleepMinutes / 60, goals.sleep, 'h');
+
+        // 运动图表
+        renderBarChart('stepsChart', recent, r => r.steps || 0, goals.steps, '', true);
+
+        // 体重图表
+        const weightRecords = recent.filter(r => r.weight);
+        if (weightRecords.length > 0) {
+            const ws = weightRecords.map(r => r.weight);
+            const minW = Math.min(...ws) * 0.95;
+            const maxW = Math.max(...ws) * 1.05;
+            const range = maxW - minW || 1;
+            document.getElementById('weightChart').innerHTML = weightRecords.map(r => {
+                const h = Math.max(10, ((r.weight - minW) / range) * 140);
+                return `<div class="chart-bar"><div class="bar-value">${r.weight}</div><div class="bar" style="height:${h}px;background:linear-gradient(to top,#4facfe,#00f2fe)"></div><div class="bar-label">${r.date.slice(5)}</div></div>`;
+            }).join('');
+        } else {
+            document.getElementById('weightChart').innerHTML = '<p style="text-align:center;color:#999;padding-top:60px;">暂无数据</p>';
+        }
+
+        // 体感图表
+        const fc = document.getElementById('feelingChart');
+        if (recent.length > 0) {
+            fc.innerHTML = recent.map(r => {
+                const emoji = r.feeling ? FEELING_MAP[r.feeling].split(' ')[0] : '➖';
+                return `<div style="text-align:center"><div style="font-size:1.5rem">${emoji}</div><div style="font-size:.7rem;color:#888;margin-top:4px">${r.date.slice(5)}</div></div>`;
+            }).join('');
+        } else {
+            fc.innerHTML = '<p style="text-align:center;color:#999;">暂无数据</p>';
+        }
+    }
+
+    function renderBarChart(containerId, data, valueFn, goalValue, unit, isSteps) {
+        const container = document.getElementById(containerId);
+        if (data.length === 0) { container.innerHTML = '<p style="text-align:center;color:#999;padding-top:60px;">暂无数据</p>'; return; }
+        const vals = data.map(valueFn);
+        const maxVal = Math.max(...vals, goalValue) || 1;
+        container.innerHTML = data.map(r => {
+            const v = valueFn(r);
+            const h = Math.max(10, (v / maxVal) * 140);
+            const display = isSteps ? (v >= 1000 ? (v/1000).toFixed(1) + 'k' : v) : v.toFixed(1);
+            return `<div class="chart-bar"><div class="bar-value">${display}${unit}</div><div class="bar" style="height:${h}px"></div><div class="bar-label">${r.date.slice(5)}</div></div>`;
+        }).join('');
+    }
+
+    // ===== 趋势预警分析 =====
+    function analyzeTrends(recent) {
+        if (recent.length < 3) return [];
+        const alerts = [];
+
+        // 1. 睡眠不足趋势
+        const sleepData = recent.map(r => r.sleepHours + r.sleepMinutes / 60);
+        const avgSleep = sleepData.reduce((a, b) => a + b, 0) / sleepData.length;
+        const recent3Sleep = sleepData.slice(-3);
+        const avgRecent3Sleep = recent3Sleep.reduce((a, b) => a + b, 0) / 3;
+
+        if (avgRecent3Sleep < goals.sleep * 0.8) {
+            alerts.push(`最近3天平均睡眠仅${avgRecent3Sleep.toFixed(1)}小时，低于目标${goals.sleep}小时，建议早点休息`);
+        }
+        if (recent.length >= 5) {
+            const first3 = sleepData.slice(0, 3).reduce((a, b) => a + b, 0) / 3;
+            const last3 = sleepData.slice(-3).reduce((a, b) => a + b, 0) / 3;
+            if (last3 < first3 - 1) {
+                alerts.push('睡眠时长呈下降趋势，请注意调整作息');
             }
-
-            // 计算吃药率
-            const today = new Date().toDateString();
-            const todayTaken = todayMedicine[today] || {};
-            const takenCount = Object.values(todayTaken).filter(v => v).length;
-            const medicineRate = userInfo?.medicines?.length > 0 
-                ? Math.round(takenCount / userInfo.medicines.length * 100) 
-                : 0;
-            document.getElementById('statMedicine').textContent = medicineRate;
         }
 
-        // 页面切换
-        function showPage(page) {
-            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-            
-            document.getElementById('page' + page.charAt(0).toUpperCase() + page.slice(1)).classList.add('active');
-            event.currentTarget.classList.add('active');
-            
-            if (page === 'history') renderHistory();
-            if (page === 'stats') updateStats();
+        // 2. 入睡时间过晚
+        const lateSleeps = recent.filter(r => {
+            if (!r.sleepTime) return false;
+            const [h] = r.sleepTime.split(':').map(Number);
+            return h >= 0 && h < 1; // 凌晨0-1点
+        });
+        if (lateSleeps.length >= 3) {
+            alerts.push(`最近有${lateSleeps.length}天凌晨才入睡，长期晚睡影响健康`);
         }
 
-        // 显示设置
-        function showSettings() {
-            if (confirm('要重新设置个人信息吗？')) {
-                localStorage.clear();
-                location.reload();
-            }
+        // 3. 运动不足
+        const stepsData = recent.map(r => r.steps || 0);
+        const recent3Steps = stepsData.slice(-3);
+        const avgSteps = recent3Steps.reduce((a, b) => a + b, 0) / 3;
+        if (avgSteps < goals.steps * 0.5 && recent.length >= 3) {
+            alerts.push(`最近3天平均步数${Math.round(avgSteps)}步，运动量不足，建议多走动`);
         }
 
-        // 显示提示
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            toast.textContent = msg;
-            toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 2000);
+        // 4. 体重变化预警
+        const weightData = recent.filter(r => r.weight).map(r => r.weight);
+        if (weightData.length >= 5) {
+            const first3w = weightData.slice(0, 3).reduce((a, b) => a + b, 0) / 3;
+            const last3w = weightData.slice(-3).reduce((a, b) => a + b, 0) / 3;
+            const diff = last3w - first3w;
+            if (diff > 2) alerts.push(`近期体重上升${diff.toFixed(1)}kg，注意饮食控制`);
+            if (diff < -2) alerts.push(`近期体重下降${Math.abs(diff).toFixed(1)}kg，注意营养摄入`);
         }
 
-        // 更新日期
-        function updateDate() {
-            const date = new Date();
-            const week = ['日', '一', '二', '三', '四', '五', '六'];
-            document.getElementById('currentDate').textContent = 
-                `${date.getFullYear()}年${date.getMonth()+1}月${date.getDate()}日 星期${week[date.getDay()]}`;
+        // 5. 体感不适频率
+        const badDays = recent.filter(r => r.feeling === 'bad').length;
+        if (badDays >= 3) {
+            alerts.push(`最近${recent.length}天中有${badDays}天感觉不适，如持续不适建议就医`);
         }
+
+        // 6. 用药依从性（检查最近几天）
+        const last3Dates = recent.slice(-3).map(r => r.date);
+        let missedDoses = 0;
+        last3Dates.forEach(date => {
+            const dateObj = new Date(date);
+            const dateStr = dateObj.toDateString();
+            const taken = todayMedicine[dateStr] || {};
+            medicines.forEach(m => m.times.forEach(t => {
+                if (!taken[m.id + '_' + t]) missedDoses++;
+            }));
+        });
+        if (missedDoses >= 3) {
+            alerts.push(`最近3天有${missedDoses}次未按时用药，请坚持服药`);
+        }
+
+        return alerts;
+    }
+
+    // ===== 设置功能 =====
+    function editToday() {
+        const today = new Date().toISOString().split('T')[0];
+        const r = records.find(rec => rec.date === today);
+        document.getElementById('editTodayContent').innerHTML = `
+            <div class="form-group"><label class="form-label">入睡时间</label><input type="time" class="form-input" id="editSleepTime" value="${r?.sleepTime || '22:00'}"></div>
+            <div class="form-group"><label class="form-label">睡眠（小时）</label><input type="number" class="form-input" id="editSleepH" value="${r?.sleepHours || ''}"></div>
+            <div class="form-group"><label class="form-label">睡眠（分钟）</label><input type="number" class="form-input" id="editSleepM" value="${r?.sleepMinutes || ''}"></div>
+            <div class="form-group"><label class="form-label">今日步数</label><input type="number" class="form-input" id="editSteps" value="${r?.steps || ''}"></div>
+            <div class="form-group"><label class="form-label">今日体重</label><input type="number" class="form-input" id="editWeight" value="${r?.weight || ''}" step="0.1"></div>
+            <div class="form-group"><label class="form-label">今日体感</label>
+                <div class="feeling-group">
+                    <div class="feeling-option ${r?.feeling==='good'?'selected':''}" onclick="editSelectFeeling('good',this)"><span class="emoji">😊</span><span class="text">良好</span></div>
+                    <div class="feeling-option ${r?.feeling==='ok'?'selected':''}" onclick="editSelectFeeling('ok',this)"><span class="emoji">😐</span><span class="text">一般</span></div>
+                    <div class="feeling-option ${r?.feeling==='bad'?'selected':''}" onclick="editSelectFeeling('bad',this)"><span class="emoji">😟</span><span class="text">不适</span></div>
+                </div>
+            </div>`;
+        window._editFeeling = r?.feeling || null;
+        document.getElementById('editTodayModal').classList.add('active');
+    }
+
+    function editSelectFeeling(val, el) {
+        document.querySelectorAll('#editTodayContent .feeling-option').forEach(e => e.classList.remove('selected'));
+        el.classList.add('selected');
+        window._editFeeling = val;
+    }
+
+    function saveEditToday() {
+        const today = new Date().toISOString().split('T')[0];
+        const idx = records.findIndex(r => r.date === today);
+        const record = {
+            date: today,
+            sleepHours: parseInt(document.getElementById('editSleepH').value) || 0,
+            sleepMinutes: parseInt(document.getElementById('editSleepM').value) || 0,
+            sleepTime: document.getElementById('editSleepTime').value,
+            steps: parseInt(document.getElementById('editSteps').value) || 0,
+            weight: parseFloat(document.getElementById('editWeight').value) || null,
+            feeling: window._editFeeling,
+            timestamp: Date.now()
+        };
+        if (idx >= 0) records[idx] = record; else records.push(record);
+        storage.set('records', records);
+        closeModal();
+        loadTodayRecord();
+        updateRings();
+        showToast('修改成功！');
+    }
+
+    function editGoals() {
+        document.getElementById('editSleepGoal').value = goals.sleep;
+        document.getElementById('editWeightGoal').value = goals.weight;
+        document.getElementById('editStepsGoal').value = goals.steps;
+        document.getElementById('editGoalsModal').classList.add('active');
+    }
+    function saveEditGoals() {
+        goals = {
+            sleep: parseFloat(document.getElementById('editSleepGoal').value) || 8,
+            weight: parseFloat(document.getElementById('editWeightGoal').value) || 65,
+            steps: parseInt(document.getElementById('editStepsGoal').value) || 6000
+        };
+        storage.set('goals', goals);
+        closeModal();
+        updateRings();
+        showToast('目标已更新！');
+    }
+
+    function editMedicines() {
+        const c = document.getElementById('editMedicinesContent');
+        c.innerHTML = medicines.map(m => `
+            <div class="medicine-setup-item">
+                <input type="text" class="medicine-name-input" value="${m.name}" placeholder="药物名称">
+                <div class="time-selector">
+                    <div class="time-checkbox ${m.times.includes('morning')?'selected':''}" onclick="toggleTime(this)"><input type="checkbox" value="morning" ${m.times.includes('morning')?'checked':''}><label>早上</label></div>
+                    <div class="time-checkbox ${m.times.includes('noon')?'selected':''}" onclick="toggleTime(this)"><input type="checkbox" value="noon" ${m.times.includes('noon')?'checked':''}><label>中午</label></div>
+                    <div class="time-checkbox ${m.times.includes('evening')?'selected':''}" onclick="toggleTime(this)"><input type="checkbox" value="evening" ${m.times.includes('evening')?'checked':''}><label>晚上</label></div>
+                </div>
+                <button onclick="this.parentElement.remove()" class="btn-delete" style="margin-top:10px;">删除</button>
+            </div>`).join('');
+        document.getElementById('editMedicinesModal').classList.add('active');
+    }
+
+    function addNewMedicine() {
+        const c = document.getElementById('editMedicinesContent');
+        const item = document.createElement('div');
+        item.className = 'medicine-setup-item';
+        item.innerHTML = `
+            <input type="text" class="medicine-name-input" placeholder="药物名称">
+            <div class="time-selector">
+                <div class="time-checkbox" onclick="toggleTime(this)"><input type="checkbox" value="morning"><label>早上</label></div>
+                <div class="time-checkbox" onclick="toggleTime(this)"><input type="checkbox" value="noon"><label>中午</label></div>
+                <div class="time-checkbox" onclick="toggleTime(this)"><input type="checkbox" value="evening"><label>晚上</label></div>
+            </div>
+            <button onclick="this.parentElement.remove()" class="btn-delete" style="margin-top:10px;">删除</button>`;
+        c.appendChild(item);
+    }
+
+    function saveEditMedicines() {
+        medicines = [];
+        document.querySelectorAll('#editMedicinesContent .medicine-setup-item').forEach(item => {
+            const name = item.querySelector('.medicine-name-input').value.trim();
+            const times = [];
+            item.querySelectorAll('.time-checkbox.selected').forEach(cb => times.push(cb.querySelector('input').value));
+            if (name && times.length > 0) medicines.push({ id: Date.now() + Math.random(), name, times });
+        });
+        storage.set('medicines', medicines);
+        closeModal();
+        renderMedicineList();
+        updateRings();
+        showToast('用药已更新！');
+    }
+
+    function clearAllData() {
+        if (confirm('确定要清除所有数据吗？此操作不可恢复！')) { localStorage.clear(); location.reload(); }
+    }
+
+    function closeModal() { document.querySelectorAll('.modal').forEach(m => m.classList.remove('active')); }
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg; t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    document.querySelectorAll('.modal').forEach(modal => {
+        modal.addEventListener('click', function(e) { if (e.target === this) closeModal(); });
+    });
     </script>
 </body>
 </html>
